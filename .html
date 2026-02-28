@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>نموذج تحديد المواعيد</title>
+<style>
+body{
+    font-family: Arial;
+    direction: rtl;
+    margin: 40px;
+}
+.day-box{
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+}
+.time-range{
+    margin: 5px 0;
+}
+button{
+    margin-top: 10px;
+    padding: 6px 10px;
+}
+</style>
+</head>
+<body>
+
+<h2>تحديد الأيام والمواعيد المناسبة</h2>
+
+<label>الاسم:</label>
+<input type="text" id="name" style="width:100%; padding:8px; margin:10px 0;">
+
+<div id="days-container"></div>
+
+<button onclick="submitForm()">إرسال</button>
+
+<script>
+const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+const container = document.getElementById("days-container");
+
+days.forEach((day, index) => {
+    container.innerHTML += `
+        <div class="day-box">
+            <label>
+                <input type="checkbox" onclick="toggleDay(${index})"> ${day}
+            </label>
+            <div id="day-${index}" style="display:none;">
+                <div class="time-list"></div>
+                <button type="button" onclick="addTime(${index})">إضافة فترة</button>
+            </div>
+        </div>
+    `;
+});
+
+function toggleDay(id){
+    const box = document.getElementById("day-"+id);
+    box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function addTime(id){
+    const container = document.querySelector("#day-"+id+" .time-list");
+    const div = document.createElement("div");
+    div.className = "time-range";
+    div.innerHTML = `
+        من <input type="time"> 
+        إلى <input type="time">
+    `;
+    container.appendChild(div);
+}
+
+function submitForm(){
+    const name = document.getElementById("name").value;
+    const result = [];
+
+    days.forEach((day, index) => {
+        const ranges = document.querySelectorAll("#day-"+index+" .time-range");
+        ranges.forEach(range => {
+            const inputs = range.querySelectorAll("input");
+            const from = inputs[0].value;
+            const to = inputs[1].value;
+            if(from && to){
+                result.push(day + " من " + from + " إلى " + to);
+            }
+        });
+    });
+
+    if(!name || result.length === 0){
+        alert("من فضلك اكتب الاسم وحدد مواعيد");
+        return;
+    }
+
+    alert("تم تسجيل:\n" + result.join("\n"));
+}
+</script>
+
+</body>
+</html>
